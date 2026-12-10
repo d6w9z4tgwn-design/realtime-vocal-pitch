@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key>
+    <string>リアルタイムボーカル処理</string>
+    <key>CFBundleName</key>
+    <string>リアルタイムボーカル処理</string>
+    <key>CFBundleExecutable</key>
+    <string>RealtimeVocalPitch</string>
+    <key>CFBundleIdentifier</key>
+    <string>local.miyashita.RealtimeVocalPitch</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>選択したマイクや仮想オーディオ入力から音声を取り込み、ボーカル分離とピッチ変更を行います。</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+</dict>
+</plist>

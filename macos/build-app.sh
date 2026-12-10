@@ -1,0 +1,30 @@
+#!/bin/zsh
+set -eu
+
+cd -- "${0:A:h}"
+app="$PWD/../リアルタイムボーカル処理.app"
+stage="$(mktemp -d)"
+trap 'rm -rf -- "$stage"' EXIT
+bundle="$stage/リアルタイムボーカル処理.app"
+resources="$bundle/Contents/Resources"
+mkdir -p "$bundle/Contents/MacOS" "$resources/models"
+cp ../realtime.py ../pitch.py ../separate.py "$resources/"
+base="$(../.venv/bin/python -c 'import sys; print(sys.base_prefix)')"
+packages="$(../.venv/bin/python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+python_lib="$(../.venv/bin/python -c 'import sys; print(f"python{sys.version_info.major}.{sys.version_info.minor}")')"
+cp -cR "$base" "$resources/engine"
+ditto "$packages" "$resources/engine/lib/$python_lib/site-packages"
+rubberband="$(brew --prefix rubberband)/lib/librubberband.3.dylib"
+samplerate="$(brew --prefix libsamplerate)/lib/libsamplerate.0.dylib"
+cp -L "$rubberband" "$samplerate" "$resources/"
+chmod u+w "$resources/librubberband.3.dylib" "$resources/libsamplerate.0.dylib"
+samplerate_install_name="$(otool -L "$resources/librubberband.3.dylib" | awk '/libsamplerate[.]0[.]dylib/{print $1}')"
+install_name_tool -change "$samplerate_install_name" '@loader_path/libsamplerate.0.dylib' "$resources/librubberband.3.dylib"
+codesign --force --sign - "$resources/libsamplerate.0.dylib" "$resources/librubberband.3.dylib"
+cp -cR ../.cache/torch/hub "$resources/models/hub"
+cp Info.plist "$bundle/Contents/Info.plist"
+swiftc -O -parse-as-library -target "$(uname -m)-apple-macos13.0" Main.swift \
+    -o "$bundle/Contents/MacOS/RealtimeVocalPitch"
+codesign --force --sign - "$bundle"
+codesign --verify --strict "$bundle"
+ditto "$bundle" "$app"
